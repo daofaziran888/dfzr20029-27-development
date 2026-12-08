@@ -1,32 +1,156 @@
-<!doctype html><html lang="zh-CN"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#166554"><title>网络舆情智能预警平台</title><link rel="stylesheet" href="./desk.css">
-</head><body><main><header><a href="/source">业务模块</a><h1>网络舆情智能预警平台</h1><p>输入一条反馈，核对相近样本，复核后用于后续分类。</p></header>
-<output id="status" aria-live="polite"></output><section>
-  <h2>分析反馈</h2>
-  <form id="form">
-    <label
-      >用户原文<textarea
-        id="message"
-        minlength="2"
-        maxlength="1500"
-        required
-        placeholder="例如：登录页面收不到验证码"
-      ></textarea></label
-    ><button>预测主题</button>
-  </form>
-</section>
-<section id="result" hidden>
-  <h2>本条判断</h2>
-  <p id="prediction"></p>
-  <p id="example"></p>
-  <form id="review">
-    <label>人工确认的主题<select id="label"></select></label
-    ><button>保存复核</button>
-  </form>
-</section>
-<section>
-  <h2>近期反馈</h2>
-  <div id="items"></div>
-</section>
-</main><script type="module" src="./main.js"></script></body></html>
+<!doctype html><html lang="zh-CN" data-desk-contract="desk-release-contract/v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#574683">
+<title>独立研判台 · 可验证版本发布契约 · 网络舆情智能预警平台</title>
+<link rel="stylesheet" href="./desk.css">
+<script>
+/* 模块加载完成前的捕获守卫：资源加载中断时阻止原生表单提交把页面带走，
+   保证重试仍在同一文档、同一会话版本内进行。 */
+document.addEventListener('submit', function (e) {
+  if (!window.__deskReady) {
+    e.preventDefault();
+    var b = document.getElementById('boot-banner');
+    if (b) { b.hidden = false; b.classList.add('warn'); b.textContent = '研判台入口脚本仍在加载或加载中断，请使用「重新加载本版」重试；不会改用另一版客户端。'; }
+  }
+}, true);
+window.addEventListener('error', function (e) {
+  if (e && e.target && e.target.tagName === 'SCRIPT') {
+    var b = document.getElementById('boot-banner');
+    if (b) { b.hidden = false; b.classList.add('error'); b.textContent = '入口脚本加载失败：' + (e.target.src || '未知资源') + '，可重试。'; }
+    var r = document.getElementById('boot-retry');
+    if (r) r.hidden = false;
+  }
+}, true);
+</script>
+</head>
+<body>
+<main>
+  <header>
+    <a href="/desk/diagnostic.html">发布诊断清单</a>
+    <h1>网络舆情智能预警平台 · 独立研判台</h1>
+    <p>输入一条反馈，核对相近样本，复核后用于后续分类。稳定书签地址不变，资源按发布版本与字节摘要可验证。</p>
+    <p class="release-badge" id="release-badge" data-testid="release-badge">
+      <span class="dot"></span><span id="release-badge-text">正在核对发布契约…</span>
+    </p>
+    <div class="contract-links">
+      <a href="/desk/diagnostic.html">诊断清单（按会话查询实际版本）</a>
+      <a href="/desk/releases/v1.0.0/index.html">旧版入口 v1.0.0（旧书签）</a>
+      <a href="/desk/releases/v2.0.0/index.html">契约新版 v2.0.0</a>
+    </div>
+  </header>
+
+  <div class="banner" id="boot-banner" role="status" aria-live="polite">正在核对发布契约并加载匹配的入口脚本与客户端依赖…</div>
+  <div class="banner error" id="boot-error" hidden></div>
+  <div id="boot-retry-wrap" hidden style="margin:0 0 16px">
+    <button type="button" class="secondary" id="boot-retry" data-testid="boot-retry">重新加载本版研判台（沿用会话锁定版本）</button>
+  </div>
+
+  <output id="status" aria-live="polite"></output>
+  <div class="banner warn" id="retry-bar" hidden>
+    <span id="retry-text">上一次请求因网络中断未完成。</span>
+    <button type="button" class="secondary" id="retry-action" data-testid="retry-action">按同一版本与幂等键重试</button>
+  </div>
+
+  <section>
+    <h2>分析反馈</h2>
+    <form id="form">
+      <label>用户原文<textarea id="message" minlength="2" maxlength="1500" required placeholder="例如：登录页面收不到验证码"></textarea></label>
+      <button type="submit">预测主题</button>
+    </form>
+  </section>
+
+  <section id="result" hidden>
+    <h2>本条判断</h2>
+    <p id="prediction"></p>
+    <p id="example"></p>
+    <form id="review">
+      <label>人工确认的主题<select id="label"></select></label>
+      <button type="submit">保存复核（签回）</button>
+    </form>
+    <p class="signback-line" id="last-signback" hidden data-testid="last-signback"></p>
+  </section>
+
+  <section>
+    <h2>近期反馈</h2>
+    <div id="items"></div>
+  </section>
+
+  <section id="contract-panel" aria-label="发布契约与诊断清单">
+    <h2>发布契约与诊断清单</h2>
+    <p class="muted">版本选择结果会同步到诊断清单；每次预测记录实际采用的入口脚本与客户端依赖。同一文档内入口与客户端必须属于兼容版本，混用将被拦截。</p>
+    <div id="contract-summary" class="grid-2"></div>
+
+    <h3>诊断清单</h3>
+    <ul class="checklist" id="checklist" data-testid="checklist"><li><span class="check-icon">…</span><div><div class="check-title">加载诊断中…</div></div></li></ul>
+
+    <details class="fold" open>
+      <summary>下载记录（按会话分清所选版本）<span id="download-count" class="tag muted"></span></summary>
+      <div class="record-list" id="download-list" data-testid="download-list"></div>
+    </details>
+
+    <h3>签回凭证（各版本有效签回号）</h3>
+    <div class="record-list" id="credential-list" data-testid="credential-list"></div>
+
+    <h3>回滚续办仲裁（本案唯一兼容续办名额 = 1）</h3>
+    <div class="console-toolbar">
+      <label>本案标识（由预测文本派生，也可粘贴 CASE- 号）
+        <input type="text" id="case-key-input" data-testid="case-key-input" placeholder="CASE-XXXXXXXXXXXX">
+      </label>
+      <button type="button" class="secondary" id="btn-arbitrate" data-testid="btn-arbitrate">先判定名额归属</button>
+      <button type="button" id="btn-resolve" data-testid="btn-resolve">执行仲裁并续办结清</button>
+      <button type="button" class="secondary" id="btn-refresh-diagnostic">刷新清单</button>
+    </div>
+    <div id="arbitration-card" data-testid="arbitration-card"></div>
+    <div id="settlement-card" data-testid="settlement-card"></div>
+
+    <h3>待接续凭据（仍可查，凭签回号与实际请求字段核对剩余义务）</h3>
+    <div class="record-list" id="pending-list" data-testid="pending-list"></div>
+  </section>
+</main>
+
+<script type="module">
+/* 契约引导：创建/复用会话；已有版本钉选时加载该版本的不可变 matched 集合，
+   否则加载稳定地址入口 ./main.js（当前激活发布）。加载失败可重试，钉选不变。 */
+const sid = sessionStorage.getItem('desk.sid') ||
+  (crypto.randomUUID ? crypto.randomUUID() : 'desk-' + Date.now() + '-' + Math.random().toString(16).slice(2));
+sessionStorage.setItem('desk.sid', sid);
+window.__DESK_SID__ = sid;
+
+const banner = document.getElementById('boot-banner');
+const bootError = document.getElementById('boot-error');
+const retryWrap = document.getElementById('boot-retry-wrap');
+const retryBtn = document.getElementById('boot-retry');
+
+function entryUrl(attempt) {
+  const pin = sessionStorage.getItem('desk.pin');
+  const base = pin ? `./releases/${encodeURIComponent(pin)}/main.js` : './main.js';
+  return attempt > 0 ? `${base}${base.includes('?') ? '&' : '?'}retry=${attempt}` : base;
+}
+
+async function boot(attempt = 0) {
+  retryBtn.dataset.attempt = String(attempt);
+  banner.hidden = false;
+  banner.classList.remove('error');
+  banner.textContent = '正在核对发布契约并加载匹配的入口脚本与客户端依赖…';
+  bootError.hidden = true;
+  retryWrap.hidden = true;
+  try {
+    await import(entryUrl(attempt));
+    // __deskReady 由 main.js 在表单监听绑定完成后置位；此处只隐藏加载横幅，
+    // 若 main 启动失败，其内部仍会输出错误，重试按钮保持可用。
+    banner.hidden = true;
+  } catch (err) {
+    window.__deskReady = false;
+    banner.classList.add('error');
+    banner.textContent = '研判台资源加载中断。重试将沿用本会话锁定的版本，不会让另一版客户端接手。';
+    bootError.hidden = false;
+    bootError.textContent = (err && err.message) ? String(err.message) : String(err);
+    retryWrap.hidden = false;
+  }
+}
+retryBtn.addEventListener('click', () => boot((Number(retryBtn.dataset.attempt || 0)) + 1));
+boot();
+</script>
+</body></html>

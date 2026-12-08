@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN" data-desk-contract="desk-release-contract/v1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#574683">
+<title>发布诊断清单 · 独立研判台</title>
+<link rel="stylesheet" href="./desk.css">
+</head>
+<body>
+<main>
+  <header>
+    <a href="/desk/index.html">返回研判台</a>
+    <h1>独立研判台 · 发布诊断清单</h1>
+    <p>按会话查出每次加载实际响应的入口/客户端版本；核对下载记录、预测依赖、签回凭证、续办名额与待接续义务。</p>
+    <p class="release-badge" id="diag-badge"><span class="dot"></span><span id="diag-badge-text">诊断服务连接中…</span></p>
+    <div class="contract-links">
+      <a href="/api/desk/contract" target="_blank">契约 JSON</a>
+      <a href="/api/desk/diagnostic" target="_blank">诊断 JSON</a>
+      <a href="/desk/releases/v1.0.0/index.html">旧版 v1.0.0</a>
+    </div>
+  </header>
+
+  <section>
+    <h2>查询条件</h2>
+    <div class="console-toolbar">
+      <label>会话 ID（?sid= 或粘贴）
+        <input type="text" id="q-sid" data-testid="q-sid" placeholder="desk-xxxxxxxx">
+      </label>
+      <label>本案标识（可选，用于仲裁/核对）
+        <input type="text" id="q-case" data-testid="q-case" placeholder="CASE-XXXXXXXXXXXX">
+      </label>
+      <button type="button" id="btn-query" data-testid="btn-query">查询诊断清单</button>
+      <button type="button" class="secondary" id="btn-autorefresh">自动刷新 5s：关</button>
+    </div>
+    <div id="diag-message" class="banner" role="status"></div>
+  </section>
+
+  <section>
+    <h2>诊断清单</h2>
+    <ul class="checklist" id="checklist" data-testid="checklist"></ul>
+  </section>
+
+  <section>
+    <h2>会话与实际响应版本</h2>
+    <div class="table-wrap">
+      <table class="data" id="sessions-table" data-testid="sessions-table">
+        <thead><tr><th>会话</th><th>钉选发布</th><th>实际发布</th><th>入口</th><th>客户端</th><th>字典</th><th>兼容</th><th>最近出现</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>下载记录（分清所选版本）</h2>
+    <div class="record-list" id="download-list" data-testid="download-list"></div>
+  </section>
+
+  <section>
+    <h2>预测实际采用的依赖</h2>
+    <div class="table-wrap">
+      <table class="data" id="usage-table" data-testid="usage-table">
+        <thead><tr><th>预测 #</th><th>会话</th><th>发布</th><th>入口</th><th>客户端</th><th>字典</th><th>文本</th><th>时间</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>签回凭证与续办仲裁</h2>
+    <div class="console-toolbar" style="margin-bottom:12px">
+      <button type="button" id="btn-arbitrate" data-testid="diag-btn-arbitrate">判定名额归属（只读）</button>
+      <button type="button" id="btn-resolve" data-testid="diag-btn-resolve">执行仲裁续办</button>
+    </div>
+    <div id="arbitration-card" data-testid="arbitration-card"></div>
+    <div id="settlement-card" data-testid="settlement-card"></div>
+    <div class="record-list" id="credential-list" data-testid="credential-list"></div>
+  </section>
+
+  <section>
+    <h2>案件与唯一名额</h2>
+    <div class="record-list" id="cases-list" data-testid="cases-list"></div>
+  </section>
+
+  <section>
+    <h2>待接续凭据与剩余义务核对</h2>
+    <div class="record-list" id="pending-list" data-testid="pending-list"></div>
+  </section>
+
+  <section>
+    <h2>审计事件</h2>
+    <div class="record-list" id="events-list" data-testid="events-list" style="max-height:260px"></div>
+  </section>
+</main>
+<script type="module" src="./diagnostic.js"></script>
+</body></html>

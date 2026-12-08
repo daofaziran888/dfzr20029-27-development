@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.triage_feature import router as feature_router
+from app.desk import router as desk_router
 from app.config import settings
 from app.routers import ROUTERS
 from app.store import store
@@ -37,6 +38,9 @@ def overview() -> dict[str, object]:
 
 # 资源路由含 /api/{module}，必须放在 health / overview 之后注册，
 # 否则固定路径会被动态路径抢先匹配。
+# 研判台发布契约含 /api/desk/... 固定前缀与 /desk 静态资源，
+# 必须先于 /api/{module} 动态路由注册。
+app.include_router(desk_router)
 app.include_router(feature_router)
 for module in ROUTERS:
     app.include_router(module.router)

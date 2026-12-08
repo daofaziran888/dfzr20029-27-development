@@ -1,0 +1,87 @@
+{
+  "contract": "desk-release-contract/v1",
+  "name": "独立研判台静态资源发布契约",
+  "description": "稳定书签地址 /desk/ 永远有效；同一逻辑地址的字节随发布变化时，以版本号 + sha256 摘要 + 兼容矩阵识别资源，禁止仅凭文件名判断同一资源。",
+  "stable_entries": {
+    "page": "/desk/index.html",
+    "entry": "/desk/main.js",
+    "client": "/desk/client.js",
+    "css": "/desk/desk.css"
+  },
+  "dictionary": {
+    "current": "dict-2026.12",
+    "versions": [
+      {
+        "version": "dict-2025.12",
+        "labels": ["正面", "负面", "中性"],
+        "aliases": { "积极": "正面", "消极": "负面", "中立": "中性" },
+        "note": "回滚前旧入口使用的标签字典修订，标签本体一致、信封字段较旧。"
+      },
+      {
+        "version": "dict-2026.12",
+        "labels": ["正面", "负面", "中性"],
+        "aliases": {},
+        "note": "当前标签字典，契约客户端默认使用。"
+      }
+    ]
+  },
+  "arbitration_rule": {
+    "id": "progress-desc-compat-desc-time-asc",
+    "order": ["acceptance_progress_rank", "dictionary_compatibility_rank", "signed_at_asc", "sign_no_asc"],
+    "progress_rank": { "issued": 1, "signed": 2, "accepted": 3, "recovered": 4, "settled": 5 },
+    "compatibility_rank": { "incompatible": 0, "legacy": 2, "mapped": 3, "compatible": 3, "full": 4, "current": 4 },
+    "slot_capacity_per_case": 1,
+    "explanation": "同一本案只有一个兼容续办名额时，页面先按受理进度、再按字典兼容程度、最后按签回时间确定性判定接手版本；落选但仍有效的签回凭据登记为待接续，可凭签回号与实际请求字段核对剩余义务。"
+  },
+  "releases": [
+    {
+      "version": "1.0.0",
+      "codename": "旧书签版",
+      "status": "rollback-target",
+      "released_at": "2026-11-20T09:00:00+08:00",
+      "dictionary": "dict-2025.12",
+      "note": "迁移前的独立研判台：入口 main.js 静态引入 client.js，请求 /api/triage/predict 与 /api/triage/{id}/review，无会话契约。",
+      "resources": {
+        "page":   { "role": "page",   "file": "releases/v1.0.0/index.html", "url": "/desk/releases/v1.0.0/index.html", "module_version": null },
+        "entry": { "role": "entry",  "file": "releases/v1.0.0/main.js",    "url": "/desk/releases/v1.0.0/main.js",    "module_version": "1.0.0" },
+        "client": { "role": "client", "file": "releases/v1.0.0/client.js",  "url": "/desk/releases/v1.0.0/client.js",  "module_version": "1.0.0" },
+        "css":    { "role": "css",    "file": "releases/v1.0.0/desk.css",   "url": "/desk/releases/v1.0.0/desk.css",   "module_version": null }
+      }
+    },
+    {
+      "version": "2.0.0",
+      "codename": "契约新版",
+      "status": "superseded",
+      "released_at": "2026-12-01T10:00:00+08:00",
+      "dictionary": "dict-2026.12",
+      "note": "首个可验证发布契约版本：会话钉选、版本握手、摘要校验、幂等键、签回凭证与诊断清单。",
+      "resources": {
+        "page":   { "role": "page",   "file": "releases/v2.0.0/index.html", "url": "/desk/releases/v2.0.0/index.html", "module_version": null },
+        "entry": { "role": "entry",  "file": "releases/v2.0.0/main.js",    "url": "/desk/releases/v2.0.0/main.js",    "module_version": "2.0.0" },
+        "client": { "role": "client", "file": "releases/v2.0.0/client.js",  "url": "/desk/releases/v2.0.0/client.js",  "module_version": "2.0.0" },
+        "css":    { "role": "css",    "file": "releases/v2.0.0/desk.css",   "url": "/desk/releases/v2.0.0/desk.css",   "module_version": null }
+      }
+    },
+    {
+      "version": "2.1.0",
+      "codename": "客户端依赖补丁",
+      "status": "current",
+      "released_at": "2026-12-08T10:30:00+08:00",
+      "dictionary": "dict-2026.12",
+      "note": "只更新工作台客户端依赖 client.js（重试与中断核对增强），入口脚本 main.js 仍为 2.0.0；入口 2.0.0 与客户端 2.1.0 属于兼容组合。同地址 /desk/client.js 字节已变，必须按摘要与版本识别。",
+      "resources": {
+        "page":   { "role": "page",   "file": "releases/v2.1.0/index.html", "url": "/desk/releases/v2.1.0/index.html", "module_version": null },
+        "entry": { "role": "entry",  "file": "releases/v2.1.0/main.js",    "url": "/desk/releases/v2.1.0/main.js",    "module_version": "2.0.0" },
+        "client": { "role": "client", "file": "releases/v2.1.0/client.js",  "url": "/desk/releases/v2.1.0/client.js",  "module_version": "2.1.0" },
+        "css":    { "role": "css",    "file": "releases/v2.1.0/desk.css",   "url": "/desk/releases/v2.1.0/desk.css",   "module_version": null }
+      }
+    }
+  ],
+  "matrix": [
+    { "entry": "1.0.0", "client": "1.0.0", "compatible": true, "release": "1.0.0", "reason": "旧书签完整 matched 集合" },
+    { "entry": "2.0.0", "client": "2.0.0", "compatible": true, "release": "2.0.0", "reason": "契约新版完整 matched 集合" },
+    { "entry": "2.0.0", "client": "2.1.0", "compatible": true, "release": "2.1.0", "reason": "仅升级客户端依赖，client 2.1.0 向后兼容入口 2.0.0 导出接口" },
+    { "entry": "2.0.0", "client": "1.0.0", "compatible": false, "reason": "新入口与缓存/迟到的旧客户端混用：缺少契约握手与幂等字段，必须拦截，不得静默运行" },
+    { "entry": "1.0.0", "client": "2.1.0", "compatible": true, "reason": "新客户端保持旧入口所需导出（$ / api / action / list / notify），属兼容升级" }
+  ]
+}

@@ -160,11 +160,9 @@ def check_alert_rules(sentiment, score, keyword_hits):
     return {"level": level, "reasons": reasons, "need_review": score < 0.15}
 
 
-@router.post("/predict")
-def predict(item: SentimentInput):
-    text = item.text.strip()
-    if len(text) < 2:
-        raise HTTPException(422, "请至少输入两个字符")
+def create_prediction(text: str) -> dict:
+    """执行一次预测并落库，返回预测结果（供 /api/triage/predict 与研判台契约接口复用）。"""
+    text = text.strip()
     with closing(connect()) as db, db:
         base = [(k, s) for k, samples in SAMPLES.items() for s in samples]
         corpus = {sample: label for label, sample in base}
@@ -186,6 +184,14 @@ def predict(item: SentimentInput):
             reviewed=None,
             confidence_correction=None,
         )
+
+
+@router.post("/predict")
+def predict(item: SentimentInput):
+    text = item.text.strip()
+    if len(text) < 2:
+        raise HTTPException(422, "请至少输入两个字符")
+    return create_prediction(text)
 
 
 @router.post("/predict/batch")
